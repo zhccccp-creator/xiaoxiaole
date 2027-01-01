@@ -240,3 +240,5 @@ h3{margin:4px 0 0;font-size:18px}
 .shard b.owed{display:inline;font:inherit;font-weight:700;color:var(--red)}
 .signed{font-weight:700;color:var(--red)}.sign div:last-child{border:2px solid #e0a021;padding:6px 4px}
 @media(max-width:360px){.sign div:last-child img{height:30px;margin:3px 0}.sign div{font-size:13px}}
+.bgs small.tune{color:#a8321a;font-weight:700}
+.bgs [aria-pressed=true] small.tune{color:#ffe08a}
