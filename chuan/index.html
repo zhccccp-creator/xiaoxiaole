@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>串个锤子</title>
+<meta name="claude:search" content="串个锤子，一款四川火锅主题的竖屏休闲小游戏。按住瞄准，松手把竹签射进火锅，靠锅壁反弹串起食材，再选正着放或倒着放进七格餐盘，连着三个相同就消除。有休闲、无尽、狂暴三种模式，红油沸腾狂欢、神秘福袋和皮肤商店。黄色桌面、红油大锅、卡通食材。类似弹球、消消乐、泡泡龙。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#ffc32b">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="cv" aria-label="火锅"></canvas>
+  <div id="ui">
+    <section id="home" hidden>
+      <h1 aria-label="串个锤子"><svg viewBox="0 0 390 150" aria-hidden="true">
+        <g id="logo"></g></svg></h1>
+      <p class="tag">再串一颗，就一颗</p>
+      <div id="modes"></div>
+      <nav><button id="bShop">换行头</button><button id="bRule">咋个耍</button><button id="bSet">声音</button></nav>
+    </section>
+    <section id="hud" hidden>
+      <button id="bPause" aria-label="暂停"><i></i><i></i></button>
+      <div class="score"><b id="score">0</b><span id="sub"></span></div>
+      <div class="stat"><b id="stat"></b><span id="statl"></span></div>
+      <div class="oil" id="oil"><i></i><span>红油</span></div>
+    </section>
+    <section id="pick" hidden>
+      <button id="bFwd"><b>正着放</b><span></span></button>
+      <button id="bRev"><b>倒着放</b><span></span></button>
+    </section>
+    <p id="hint" hidden></p>
+  </div>
+  <div id="sheet" hidden></div>
+</main>
+<script src="core.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
