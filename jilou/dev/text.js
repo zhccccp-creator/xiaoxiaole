@@ -1,0 +1,7 @@
+/* 检查台词：一对不少、不太长、两人都开口。node dev/text.js */
+const T = require('../talk.js'), C = require('../core.js'), A = require('../cast.js'); let bad = 0, n = 0, long = []; const say = (...a) => { bad++; console.log('✗', ...a); };
+for (let i = 0; i < C.CAST.length; i++) for (let j = i + 1; j < C.CAST.length; j++) { const k = C.key(C.CAST[i], C.CAST[j]), p = T.P[k]; if (!p) { say('缺', k); continue; } if (p.t.length !== 4 || !p.home) say('不齐', k, p.t.length); p.t.forEach((t, x) => { n += t.length; if (t.length < 2) say(k, x, '只有一句'); for (const [w, s] of t) { if (!s) say(k, x, '空'); if (s.length > 19) long.push([s.length, k, s]); } }); }
+if (Object.keys(T.P).length !== 91) say('对数', Object.keys(T.P).length); const homes = Object.values(T.P).map(p => p.home); homes.forEach((h, i) => { if (homes.indexOf(h) !== i) say('重名', h); if (h.length > 8) console.log('门牌长', h); });
+for (const id of C.CAST) { const o = T.ONE[id]; if (!o || !A.P[id]) { say('没有', id); continue; } for (const k of ['fl', 'hey', 're', 'pal', 'pr', 'bye']) if (!Array.isArray(o[k]) || o[k].length < 2) say(id, k); for (const k of ['mad', 'mr', 'sorry', 'ok', 'thx']) if (!o[k]) say(id, k); }
+for (const c of T.CASES) if (c.who.length !== 3 || c.clue.length !== 3 || !c.who[c.ans]) say('悬案', c.q);
+long.sort((a, b) => b[0] - a[0]); console.log('长句', long.length, long.slice(0, 12).map(l => l[0] + ' ' + l[2]).join('\n  ')); console.log(bad ? bad + ' 处不对' : `台词没问题：91 对，${n} 句，${T.CASES.length} 桩悬案`);

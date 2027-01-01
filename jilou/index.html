@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>请问，几楼？</title>
+<meta name="claude:search" content="请问，几楼？是一个竖屏单手玩的中文小游戏。玩家是老居民楼的夜班电梯员，决定谁挨着谁站、先送谁，靠小费交七晚物业费。邻居会在电梯里聊起来、吵起来，混熟了搬到一起住。有每日一楼、灯火长街、偷听本和发呆模式。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d3a33">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <main id="play" hidden>
+    <header class="hud">
+      <button class="ic menu" aria-label="菜单"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="when"><b></b><i></i></div>
+      <div class="left" title="今晚还剩几步"><b>60</b><i>步</i></div>
+      <div class="purse"><b>¥0</b><i></i><u><s></s></u></div>
+      <div class="slips" aria-label="投诉"><i></i><i></i><i></i></div>
+    </header>
+    <div class="next" aria-label="接下来两位"></div>
+    <div class="tower"></div>
+    <div class="stage">
+      <div class="view">
+        <div class="strip"><div class="floors"></div></div>
+        <div class="car"><span class="mir"></span><span class="ral"></span><span class="rad"></span><span class="sof"></span></div>
+        <div class="led" aria-hidden="true"><i></i><b>1</b></div>
+        <div class="folk"></div>
+        <button class="gate" aria-label="电梯门"><svg viewBox="0 0 30 200" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="lat" width="15" height="25" patternUnits="userSpaceOnUse"><path d="M0 0L15 25M15 0L0 25"/></pattern></defs><rect width="30" height="200" fill="url(#lat)"/><path d="M1 0V200M15 0V200M29 0V200"/></svg></button>
+        <div class="post"></div>
+        <div class="links"></div>
+        <div class="fx"></div>
+      </div>
+      <div class="dusk"></div>
+      <div class="talk" aria-live="polite"></div>
+      <div class="card" hidden></div>
+      <div class="tip" hidden></div>
+      <div class="hint" role="status"></div>
+    </div>
+    <div class="desk">
+      <button class="key" hidden aria-label="直达键"><img src="img/t-express.webp" alt=""><b>3</b></button>
+      <button class="door"><b>开门</b><i></i></button>
+      <button class="ar dn" aria-label="下一层"><svg viewBox="0 0 24 24"><path d="M12 18L3.500 7h17z"/></svg></button>
+      <button class="ar up" aria-label="上一层"><svg viewBox="0 0 24 24"><path d="M12 6l8.500 11h-17z"/></svg></button>
+    </div>
+  </main>
+  <section id="page"></section>
+  <div id="sheet" hidden></div>
+</div>
+<script src="core.js"></script>
+<script src="cast.js"></script>
+<script src="talk.js"></script>
+<script src="sound.js"></script>
+<script src="store.js"></script>
+<script src="ui.js"></script>
+<script src="pages.js"></script>
+<script src="end.js"></script>
+<script>Pages.boot()</script>
+</body>
+</html>

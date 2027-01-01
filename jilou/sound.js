@@ -1,0 +1,111 @@
+/* 声音：全部用 WebAudio 现场合成，没有外部素材。
+   配乐是正经的“电梯音乐”：电钢琴、颤音琴、贝斯、沙锤，配五声调子。旋律用简谱写，和弦写级数加性质 */
+const Songs = (() => {
+  const S = {
+    /* “请问，几楼？”四个字的调子：3 5 2 6 */
+    title: { key: 65, bpm: 112, bar: 8, sw: .08, wet: .2, vol: .9, lead: ['vibes', 'whistle'], comp: ['guitar', 'x..x..x...x..x..', .2], bass: 'r..ff..r', perc: [['shaker', 'xoxoxoxo', .07], ['rim', 'x..x..x...x..x..', .1], ['kick', 'x..xx..x', .16]],
+      A: ["3 5 . 2 . 6 . .|. . 5 6 5 3 . .|2 3 . 1 . 5 . .|. . 3 5 3 2 . .|3 5 . 2 . 6 . 1'|. 6 . 5 . 3 . .|2 . 3 5 . 6 3 .|2 . . . . . 0 0", '1M 6m 2m 57 1M 6m 2m 57'],
+      B: ["1' . . 6 . 1' . .|7 . 6 5 . 3 . .|6 . . 5 . 6 . .|5 . 3 2 . 3 . .|1' . . 2' . 1' . 6|. 5 . 3 . 5 . .|2 . 3 5 . 6 . 2'|1' . . . . . 0 0", '4M 3m 2m 1M 4M 3m 2m 1M'] },
+    night: { key: 63, bpm: 86, bar: 8, sw: .2, wet: .26, vol: .92, lead: ['vibes', 'rhodes'], comp: ['rhodes', 'x.....x...x.....', .2], bass: 'r...f.r.', perc: [['brush', 'x.x.x.x.', .07], ['hat', '..x...x.', .05], ['kick', 'x.....x.', .15], ['rim', '....x...', .07]],
+      A: ["5 . 6 . 1' . . .|6 . 5 . 3 . . .|2 . 3 . 5 . 3 .|1 . . . . . 0 0|6, . 1 . 2 . . .|3 . 2 . 1 . 6, .|1 . 2 . 3 . 5 .|2 . . . . . 0 0", '4M 3m 2m 1M 4M 6m 2m 57'],
+      B: ["1' . 1' 2' . 1' 6 .|5 . . 6 5 . 3 .|6 . 5 . 6 . 1' .|5 . . . . . 0 0|6 . 6 1' . 6 5 .|3 . . 5 3 . 2 .|1 . 2 . 3 . 6 .|5 . . . . . 0 0", '6m 3m 4M 1M 2m 6m 2m 57'] },
+    rain: { key: 60, bpm: 68, bar: 8, sw: .16, wet: .36, vol: .95, lead: ['clar', 'rhodes'], comp: ['rhodes', 'x.......x.......', .22], bass: 'r.....f.', perc: [['brush', 'x...x...', .07], ['drop', '...x......x....x', .05]], rain: 1,
+      A: ["3 . . 2 3 . 5 .|6 . . . . . 5 6|1' . 6 . 5 . 3 .|2 . . . . . 0 0|3 . . 2 3 . 5 .|6 . 1' . 2' . 1' .|6 . 5 . 3 . 2 .|3 . . . . . 0 0", '6m 4M 1M 57 6m 4M 2m 3m'],
+      B: ["6 . . 1' 6 . 5 .|5 . . 6 5 . 3 .|6 . . 5 3 . 2 .|5 . . . . . 0 0|6 . . 1' 2' . 1' .|7 . . 6 5 . 3 .|2 . 3 . 5 . 3 .|6, . . . . . 0 0", '4M 3m 2m 1M 4M 3m 2m 6m'] },
+    day: { key: 67, bpm: 122, bar: 8, sw: .1, wet: .16, vol: .86, lead: ['whistle', 'kalimba'], comp: ['guitar', 'x..xx.x.', .2], bass: 'r...f...', perc: [['shaker', 'xoxoxoxo', .07], ['kick', 'x...x...', .14], ['rim', '..x...x.', .08]],
+      A: ["5 . 3 5 . 6 5 .|1' . . 6 5 . 3 .|2 . 2 3 . 5 3 .|2 . . . . . 0 0|5 . 3 5 . 6 5 .|1' . . 2' 1' . 6 .|5 . 3 2 . 3 2 .|1 . . . 0 0 0 0", '1M 1M 2m 57 1M 4M 57 1M'],
+      B: ["6 . 6 1' . 6 5 .|5 . 3 5 . . 0 0|6 . 6 1' . 2' 1' .|5 . . . . . 0 0|3' . 2' 1' . 6 1' .|2' . 1' 6 . 5 6 .|5 . 6 5 . 3 2 .|5 . . . 0 0 0 0", '4M 1M 4M 1M 6m 2m 2m 57'] },
+    eve: { key: 67, bpm: 128, bar: 8, sw: .06, wet: .2, vol: .9, lead: ['clar', 'vibes'], comp: ['guitar', 'x.xx.xx.', .18], bass: 'r..fr.f.', perc: [['shaker', 'xoxoxoxo', .09], ['rim', 'x..x..x...x..x..', .12], ['kick', 'x...x...', .2], ['drum', '..x...xx', .1], ['ling', 'x.......', .035]],
+      A: ["5 5 . 3 5 . 6 .|1' . 6 1' . . 0 0|2' 2' . 1' 6 . 1' .|5 . . . . . 0 0|6 6 . 5 6 . 1' .|3' . 2' 1' . 6 1' .|2' . 1' 6 5 . 6 .|2' . . . . . 0 0", '1M 1M 2m 1M 4M 6m 2m 57'],
+      B: ["3' . 3' 2' . 1' 2' .|1' . . 6 5 . . .|6 . 6 5 . 6 1' .|2' . . . . . 0 0|3' . 3' 5' . 3' 2' .|1' . . 2' 6 . . .|5 . 6 1' . 2' 3' .|1' . . . . . 0 0", '1M 6m 4M 57 1M 6m 2m 1M'] },
+    end: { key: 65, bpm: 92, bar: 6, sw: 0, wet: .34, vol: .95, lead: ['celesta', 'clar'], comp: ['guitar', '..x.x.', .17], bass: 'r.....', pad: .1, perc: [['brush', '..x.x.', .05], ['ling', 'x...........', .03]],
+      A: ["3 . 5 . . .|2 . 6 . . .|5 . 6 1' . 6|5 . . . . 0|3 . 5 . 1' .|2' . 1' 6 . .|5 . 3 2 . 3|2 . . . . 0", '1M 2m 4M 1M 1M 4M 2m 57'],
+      B: ["1' . 2' 3' . .|2' . 1' 6 . .|1' . 6 5 . 3|5 . . . . 0|6 . 1' 2' . 1'|3' . 2' 1' . 6|5 . 6 2' . .|1' . . . . 0", '4M 2m 4M 1M 2m 6m 57 1M'] }
+  };
+  S.street = { ...S.title, bpm: 80, key: 63, sw: .14, wet: .34, vol: .9, lead: ['kalimba', 'vibes'], comp: ['rhodes', 'x.......x.....x.', .18], bass: 'r.....f.', pad: .07, perc: [['brush', 'x...x...', .05]] };
+  S.zen = { ...S.night, bpm: 70, key: 60, wet: .36, lead: ['kalimba', 'rhodes'], bass: 'r.....f.', pad: .07, perc: [['brush', 'x...x...', .05], ['hat', '......x.', .03]] };
+  const DEG = [0, 2, 4, 5, 7, 9, 11], semi = d => DEG[(d - 1) % 7];
+  const read = str => { const o = []; let i = 0, cut = true; for (const w of str.replace(/\|/g, ' ').split(/\s+/)) { if (w === '.') { if (!cut) o[o.length - 1][2]++; } else if (w === '0') cut = true; else { cut = false; o.push([i, semi(+w[0]) + 12 * ((w.match(/'/g) || []).length - (w.match(/,/g) || []).length), 1]); } i++; } return o; };
+  const Q = { M: [4, 7, 11, 14], m: [3, 7, 10, 14], 7: [4, 10, 14, 21] };
+  for (const s of Object.values(S)) for (const k of 'AB') if (typeof s[k][0] === 'string') s[k] = { notes: read(s[k][0]), c: s[k][1].split(' ').map(c => ({ r: semi(+c[0]), q: Q[c[1]], n: c })) };
+  return S;
+})();
+
+const Sfx = (() => {
+  const M = () => Store.M, hz = m => 440 * 2 ** ((m - 69) / 12), RATE = 32000; let ac, out, fx, mu, dry, wet, noise, rainN, want = '', song = null, warmFor = '', todo = [], shift = 0;
+  const N = i => hz(60 + shift + [0, 2, 4, 7, 9][((i % 5) + 5) % 5] + 12 * Math.floor(i / 5));
+  function wake() {
+    if (ac) { if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => { }); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); } catch (e) { return; }
+    out = ac.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 5; out.connect(ac.destination); fx = ac.createGain(); fx.connect(out); mu = ac.createGain(); mu.connect(out); dry = ac.createGain(); wet = ac.createGain(); dry.connect(mu); const rev = ac.createConvolver(); wet.connect(rev); rev.connect(mu);
+    const L = Math.round(ac.sampleRate * 1.5), b = ac.createBuffer(2, L, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let z = 0; for (let i = 0; i < L; i++) { const t = i / L; z += (.5 - .36 * t) * (Math.random() * 2 - 1 - z); d[i] = z * (1 - t) ** 3 * Math.min(1, i / 300); } } rev.buffer = b;
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const n = noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1; sync(); setInterval(tick, 60); if (ac.state !== 'running') ac.resume().catch(() => { });
+  }
+  const sync = () => { if (ac) { fx.gain.value = M().snd ? .85 : 0; mu.gain.value = M().mus ? .5 : 0; } }, hush = h => { if (ac) (h ? ac.suspend() : ac.resume()).catch(() => { }); };
+
+  /* —— 乐器：先按泛音算好一段波形存着，放的时候只是播放 —— */
+  const V = { // [泛音 [倍数, 强度], 基音衰减, 高音衰减, 时长, 拨弦声]
+    rhodes: [[[1, 1], [2, .22], [3, .1], [4, .04], [13.2, .05]], 1.5, .55, 2.6, .01], vibes: [[[1, 1], [3.99, .16], [9.8, .035]], 1.05, .5, 3, .015], kalimba: [[[1, 1], [2, .1], [5.42, .14], [8.6, .04]], 2.6, 1.4, 2, .05], celesta: [[[1, 1], [2, .12], [4, .28], [6.3, .05]], 1.9, .9, 2.4, .02],
+    guitar: [Array.from({ length: 10 }, (_, i) => [i + 1, Math.abs(Math.sin(Math.PI * (i + 1) * .24)) / (i + 1) ** 1.35]), 3.2, .6, 1.3, .05], bass: [[[1, 1], [2, .5], [3, .2], [4, .07]], 2.4, .8, 1.4, .03]
+  };
+  const DR = { shaker: [.07, (t, r, h) => h * Math.min(1, t * 120) * Math.exp(-t * 60)], brush: [.2, (t, r, h) => h * Math.min(1, t * 30) * Math.exp(-t * 20)], hat: [.06, (t, r, h) => h * Math.exp(-t * 70)], rim: [.07, t => (Math.sin(6.283 * 1720 * t) + .6 * Math.sin(6.283 * 830 * t)) * Math.exp(-t * 75)], kick: [.26, t => Math.sin(6.283 * (52 * t + 1.7 * (1 - Math.exp(-t * 32)))) * Math.exp(-t * 15)], drum: [.3, (t, r) => Math.sin(6.283 * (120 * t + 1.6 * (1 - Math.exp(-t * 30)))) * Math.exp(-t * 13) + r * Math.exp(-t * 90) * .15], ling: [1.1, t => (Math.sin(6.283 * 3150 * t) + .6 * Math.sin(6.283 * 4790 * t)) * Math.exp(-t * 5)], drop: [.16, t => Math.sin(6.283 * (900 * t + 2600 * t * t)) * Math.exp(-t * 30) * Math.min(1, t * 400)] };
+  const bufs = new Map();
+  function store(key, n, fill) { let b = bufs.get(key); if (b) return b; b = ac.createBuffer(1, n, RATE); const d = b.getChannelData(0); fill(d); let m = 1e-6; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(d[i])); const f = Math.min(900, n); for (let i = 0; i < n; i++) d[i] *= .8 / m; for (let i = 0; i < f; i++) d[n - 1 - i] *= i / f; bufs.set(key, b); return b; }
+  function tone(k, base) { const [P, dec, hi, len, tk] = V[k]; return store(k + base, Math.round(RATE * len), d => { const f = hz(base), up = 2 ** ((base - 60) / 24); for (const [m, a] of P) { const w = 6.28318 * f * m / RATE; if (w > 2.6) continue; const r = Math.exp(-dec * up * (1 + hi * (m - 1)) / RATE), c = 2 * Math.cos(w) * r, r2 = r * r; let y1 = 0, y2 = -Math.sin(w) * a / r; for (let i = 0; i < d.length; i++) { const y = c * y1 - r2 * y2; d[i] += y; y2 = y1; y1 = y; } } for (let i = 0; i < 60; i++) d[i] *= i / 60; for (let i = 0; i < 400; i++) d[i] += (Math.random() * 2 - 1) * tk * Math.exp(-i / 80); }); }
+  const beat = k => store('d' + k, Math.round(RATE * DR[k][0]), d => { let p = 0; for (let i = 0; i < d.length; i++) { const r = Math.random() * 2 - 1; d[i] = DR[k][1](i / RATE, r, r - p); p = r; } });
+  const near = m => Math.round(m / 3) * 3;
+  function play(buf, t, v, rate, to, pan) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = v; s.connect(g); if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(to); } else g.connect(to); s.start(t); }
+  /* 长音：口哨、单簧管、铺底 */
+  let W; const wave = a => ac.createPeriodicWave(new Float32Array(a.length + 1), new Float32Array([0, ...a]));
+  function sing(k, m, t, d, v, to) { W ||= { clar: wave([1, .04, .42, .03, .2, .02, .09]), whistle: wave([1, .05, .02]), pad: wave([1, .3, .16, .07, .03]) }; const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(), q = hz(m), e = t + d; o.setPeriodicWave(W[k]); f.type = 'lowpass'; f.frequency.value = k === 'clar' ? 1900 : k === 'pad' ? 900 : 5000; o.frequency.setValueAtTime(q * (k === 'whistle' ? .95 : .985), t); o.frequency.exponentialRampToValueAtTime(q, t + .05); const at = k === 'pad' ? .5 : .04; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.setTargetAtTime(v * .7, t + at, .3); g.gain.setTargetAtTime(0, Math.max(t + at, e - .04), k === 'pad' ? .25 : .05); o.connect(f); f.connect(g); g.connect(to);
+    if (d > .35 && k !== 'pad') { const l = ac.createOscillator(), a = ac.createGain(); l.frequency.value = 5.2; a.gain.setValueAtTime(0, t + .15); a.gain.linearRampToValueAtTime(q * (k === 'whistle' ? .011 : .005), t + .5); l.connect(a); a.connect(o.frequency); l.start(t); l.stop(e + .5); } o.start(t); o.stop(e + (k === 'pad' ? 1.4 : .5)); }
+  const LV = { vibes: .5, rhodes: .46, kalimba: .5, celesta: .42, clar: .2, whistle: .17 };
+  function note(k, m, t, d, v, to, pan) { if (!V[k]) return sing(k, m, t, d * .94, v * LV[k] / .5, to); const b = near(m); play(tone(k, b), t, v, 2 ** ((m - b) / 12), to, pan); }
+  /* 要用到的音先分几次算好，免得开头卡一下 */
+  function plan(key) { const S = Songs[key], L = new Map(), add = (k, m) => V[k] && L.set(k + near(m), () => tone(k, near(m))); for (const s of 'AB') { for (const [, m] of S[s].notes) for (const k of S.lead) add(k, S.key + m); for (const c of S[s].c) { voic(S, c).forEach(m => add(S.comp[0], m)); const b = low(S, c); add('bass', b); add('bass', fif(b)); } } for (const [k] of S.perc) L.set(k, () => beat(k)); return [...L.values()]; }
+  const voic = (S, c) => { const r = S.key + c.r, c0 = r > 66 ? r - 12 : r; return c.q.slice(0, 3).map(x => { let m = c0 + x; while (m > 70) m -= 12; while (m < 57) m += 12; return m; }).sort((a, b) => a - b); }, low = (S, c) => { let m = S.key + c.r; while (m > 47) m -= 12; return m; }, fif = b => (b + 7 > 50 ? b - 5 : b + 7);
+  const FORM = [['A', 0, 2], ['A', 1], ['A', 2], ['B', 1], ['A', 2], ['B', 2], ['A', 1]]; // [段, 0 前奏 1 2 用哪件乐器, 只放几小节]
+  function start(key) {
+    const S = Songs[key], g = ac.createGain(), w = ac.createGain(), t0 = ac.currentTime + .1; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(S.vol, t0 + .8); w.gain.value = S.wet * 1.5; g.connect(dry); g.connect(w); w.connect(wet); let when = t0, sec = 0, bar = 0, trem = null, rn = null;
+    if (S.rain) { rn = ac.createBufferSource(); rn.buffer = noise; rn.loop = true; const f = ac.createBiquadFilter(), h = ac.createBiquadFilter(), a = ac.createGain(); f.type = 'lowpass'; f.frequency.value = 2400; h.type = 'highpass'; h.frequency.value = 500; a.gain.value = .05; rn.connect(f); f.connect(h); h.connect(a); a.connect(g); rn.start(t0); }
+    function one() {
+      const [nm, who, cut] = FORM[sec], X = S[nm], bars = cut || X.c.length, sl = 30 / S.bpm, T = S.bar * sl, c = X.c[bar], sw = i => when + i * sl + (i % 2 ? S.sw * sl : 0), jig = () => Math.random() * .012;
+      const cp = S.comp[1], off = cp.length > S.bar ? (bar % 2) * S.bar : 0, vs = voic(S, c); for (let i = 0; i < S.bar; i++) if (cp[off + i] === 'x') vs.forEach((m, j) => note(S.comp[0], m, sw(i) + j * (S.comp[0] === 'guitar' ? .012 : .004) + jig(), sl * 2, S.comp[2] * (i ? .85 : 1), g, -.25));
+      const b = low(S, c); [...S.bass].forEach((x, i) => { if (x !== '.' && i < S.bar) play(tone('bass', near(x === 'f' ? fif(b) : b)), sw(i) + jig() * .5, .46 * (i ? .8 : 1), 2 ** (((x === 'f' ? fif(b) : b) - near(x === 'f' ? fif(b) : b)) / 12), g); });
+      if (S.pad) for (const m of vs) sing('pad', m, when, T, S.pad * .5, g);
+      if (who) S.perc.forEach(([k, p, v]) => { const o2 = p.length > S.bar ? (bar % (p.length / S.bar)) * S.bar : 0; for (let i = 0; i < S.bar; i++) { const x = p[o2 + i]; if (x && x !== '.') play(beat(k), sw(i) + jig() * .4, v * (x === 'x' ? 1 : .5) * 2, 1, g, k === 'rim' ? .3 : k === 'shaker' ? .2 : 0); } });
+      if (who) { const k = S.lead[who - 1]; for (const [i, m, n] of X.notes) if (i >= bar * S.bar && i < (bar + 1) * S.bar) { const j = i - bar * S.bar; note(k, S.key + m + (m + S.key > 84 ? -12 : 0), sw(j) + jig(), n * sl, LV[k] * (j % 4 ? .85 : 1), g, .12); } }
+      when += T; if (++bar >= bars) { bar = 0; if (++sec >= FORM.length) sec = 1; }
+    }
+    return { key, run() { if (when < ac.currentTime) when = ac.currentTime + .06; while (when < ac.currentTime + .6) one(); }, stop(d = .9) { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, d / 3); setTimeout(() => { g.disconnect(); w.disconnect(); if (rn) rn.stop(); }, d * 1000 + 700); } };
+  }
+  function tick() {
+    if (!ac || ac.state !== 'running') return; const k = M().mus && Songs[want] ? want : ''; if (song && song.key !== k) { song.stop(); song = null; } if (!k) return;
+    if (!song) { if (warmFor !== k) { warmFor = k; todo = plan(k); } const t = performance.now(); while (todo.length && performance.now() - t < 8) todo.shift()(); if (todo.length) return; shift = (Songs[k].key % 12 + 6) % 12 - 6; song = start(k); } song.run();
+  }
+
+  /* —— 音效 —— */
+  const ok = () => ac && ac.state === 'running' && M().snd && ac.currentTime > 0;
+  function pluck(f, t = 0, v = .25, d = .5, type = 'triangle') { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .005); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g); g.connect(fx); o.start(s); o.stop(s + d + .03); }
+  function slide(a, b, t, d, v = .2, type = 'sine') { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = type; o.frequency.setValueAtTime(a, s); o.frequency.exponentialRampToValueAtTime(b, s + d); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .008); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g); g.connect(fx); o.start(s); o.stop(s + d + .02); }
+  function wash(t, d, a, b, v = .25, q = 1.1) { const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), s = ac.currentTime + t; n.buffer = noise; n.loop = true; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(a, s); f.frequency.exponentialRampToValueAtTime(b, s + d); g.gain.setValueAtTime(.001, s); g.gain.linearRampToValueAtTime(v, s + Math.min(.02, d * .3)); g.gain.exponentialRampToValueAtTime(.001, s + d); n.connect(f); f.connect(g); g.connect(fx); n.start(s, Math.random() * .8); n.stop(s + d + .02); }
+  const bell = (f, t = 0, v = .2, d = 1.1) => { pluck(f, t, v, d, 'sine'); pluck(f * 2.76, t, v * .3, d * .45, 'sine'); pluck(f * 5.4, t, v * .1, d * .2, 'sine'); }, thud = (t = 0, v = .35, f = 130) => { slide(f, 48, t, .13, v); wash(t, .05, 700, 300, v * .5); };
+  function meow(p = 1, t = 0, v = .16) { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), s = ac.currentTime + t; o.type = 'sawtooth'; o.frequency.setValueAtTime(520 * p, s); o.frequency.linearRampToValueAtTime(760 * p, s + .14); o.frequency.linearRampToValueAtTime(470 * p, s + .42); f.type = 'bandpass'; f.Q.value = 3.5; f.frequency.setValueAtTime(700, s); f.frequency.linearRampToValueAtTime(1700, s + .16); f.frequency.linearRampToValueAtTime(800, s + .42); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v * 2.2, s + .06); g.gain.setValueAtTime(v * 2.2, s + .22); g.gain.linearRampToValueAtTime(0, s + .44); o.connect(f); f.connect(g); g.connect(fx); o.start(s); o.stop(s + .46); }
+  const FX = {
+    tap() { pluck(N(7), 0, .1, .09); thud(0, .1, 240); }, no() { pluck(N(-2), 0, .16, .13); pluck(N(-4), .08, .16, .18); }, dull() { thud(0, .3, 170); },
+    go(f) { thud(0, .16, 190); slide(66, 88, 0, .26, .09, 'triangle'); pluck(N(3 + f), .03, .12, .35, 'sine'); }, zoom() { thud(0, .2, 190); slide(90, 320, 0, .42, .1, 'triangle'); wash(0, .42, 400, 2600, .16); }, key() { thud(0, .22, 260); bell(N(12), .02, .1, .4); },
+    open() { for (let i = 0; i < 5; i++) { wash(i * .032, .03, 2600 + i * 260, 2000, .17, 3); } thud(.16, .18, 210); }, ding(f = 5) { bell(N(8 + (f % 5)), 0, .11, .9); }, board() { thud(0, .17, 200); thud(.09, .12, 230); slide(330, 520, .02, .09, .07, 'triangle'); }, step() { thud(0, .12, 180); thud(.13, .09, 200); },
+    pay(n = 10) { const k = Math.min(9, 2 + Math.floor(n / 16)); for (let i = 0; i < k; i++) { pluck(N(8 + i), .02 + i * .05, .13, .3); pluck(N(13 + i) * 1.5, .02 + i * .05, .03, .16, 'square'); } if (n >= 80) bell(N(15), .1 + k * .05, .14, 1.1); wash(.02, .1, 6200, 7800, .05, 3); },
+    squeeze() { slide(460, 780, 0, .07, .1, 'triangle'); slide(780, 430, .07, .09, .09, 'triangle'); wash(0, .1, 900, 500, .09); }, chat() { pluck(N(9), 0, .07, .12, 'sine'); pluck(N(11), .07, .07, .14, 'sine'); }, heart() { bell(N(10), 0, .12, .7); bell(N(12), .1, .13, .9); bell(N(14), .2, .09, 1); },
+    fight() { for (let i = 0; i < 4; i++) { slide(210 + (i % 2) * 64, 150, i * .07, .075, .12, 'square'); } wash(0, .22, 1800, 500, .22); thud(.02, .3, 150); }, catch() { for (let i = 0; i < 9; i++) slide(2500, 2150, i * .042, .04, .07, 'square'); thud(.42, .35, 160); wash(.42, .1, 3200, 1800, .2, 3); }, quit() { slide(330, 150, 0, .3, .12, 'sawtooth'); thud(.26, .42, 130); wash(.26, .16, 900, 260, .3); },
+    wake() { slide(300, 900, 0, .1, .14, 'triangle'); slide(900, 620, .1, .12, .12, 'triangle'); bell(N(13), .16, .08, .4); }, magic() { for (let i = 0; i < 10; i++) pluck(N(8 + i), i * .032, .08, .4, 'sine'); wash(.05, .4, 3000, 8000, .06); }, snore() { wash(0, .5, 180, 320, .22, 2); wash(.55, .5, 420, 200, .14, 2); },
+    meow() { meow(1); }, meow2() { meow(1.15, 0, .07); }, bell() { for (let i = 0; i < 12; i++) pluck(i % 2 ? 1480 : 1320, i * .045, .09, .12, 'triangle'); bell(1320, .56, .14, 1.2); }, stamp() { thud(0, .5, 120); wash(0, .07, 1500, 500, .22); }, build() { [0, .15, .3].forEach((t, i) => { thud(t, .32, 210 + i * 24); wash(t, .03, 3400, 2600, .2, 4); }); bell(N(12), .46, .14, .9); },
+    wed() { [5, 7, 9, 10, 12, 14].forEach((n, i) => bell(N(n + 1), i * .085, .12, .9)); wash(.5, .5, 5200, 8200, .07); }, boom(k = 1) { const d = .04 + Math.random() * .08; slide(125, 36, d, .55, .42 * k); wash(d, .5, 900, 160, .34 * k, .6); for (let i = 0; i < 9; i++) wash(d + .28 + Math.random() * .7, .025, 4200 + Math.random() * 2600, 3600, .05 * k, 4); }, whistle() { slide(520, 1700 + Math.random() * 600, 0, .55, .025); },
+    glow() { [10, 12, 14, 17].forEach((n, i) => bell(N(n), i * .16, .12, 1.8)); }, rise() { slide(60, 130, 0, 3.3, .12, 'triangle'); for (let i = 0; i < 11; i++) pluck(N(3 + i), .2 + i * .26, .09, .5, 'sine'); wash(0, 3.3, 200, 700, .07); }, cheer() { [5, 7, 9, 12].forEach((n, i) => bell(N(n + 2), i * .05, .13, 1.6)); for (let i = 0; i < 16; i++) wash(.1 + i * .06 + Math.random() * .04, .05, 1500 + Math.random() * 900, 1300, .1, 1.5); [0, .05, .11].forEach(t => bell(2100 + t * 3000, t, .06, .5)); }, lamp(i = 0) { bell(N(7 + i), 0, .08, .7); }
+  };
+  /* 每个人说话都有自己的嗓门：一个字一声，元音跟着字变 */
+  const VOW = [[760, 1250], [420, 2050], [310, 2350], [520, 950], [360, 800]]; let lastTalk = 0;
+  function talk(id, ch, cls) { if (!ok() || !ch || /[，。？！……“”、：；—\s]/.test(ch)) return; const t = ac.currentTime; if (t - lastTalk < .05) return; lastTalk = t; const p = 205 * ((Cast.P[id] && Cast.P[id].v) || 1), c = ch.charCodeAt(0), [a, b] = VOW[c % 5], f0 = p * (1 + ((c >> 3) % 7 - 3) * .035) * (cls === 'yell' ? 1.3 : 1), d = .07, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 1.06, t); o.frequency.linearRampToValueAtTime(f0 * .94, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(cls === 'yell' ? .5 : .32, t + .012); g.gain.linearRampToValueAtTime(0, t + d); [[a, 1], [b, .5]].forEach(([q, v]) => { const f = ac.createBiquadFilter(), h = ac.createGain(); f.type = 'bandpass'; f.frequency.value = q * (p > 260 ? 1.18 : 1); f.Q.value = 5; h.gain.value = v; o.connect(f); f.connect(h); h.connect(g); }); g.connect(fx); o.start(t); o.stop(t + d + .01); }
+  if (typeof document !== 'undefined') for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
+  return { play(k, a) { if (ok() && FX[k]) FX[k](a); }, talk, music(k) { want = k; }, wake, sync, hush, get ac() { return ac; }, listen(n) { out.connect(n); }, get song() { return song && song.key; }, FX };
+})();
+if (typeof module !== 'undefined') module.exports = Songs;
