@@ -3,6 +3,7 @@ if (location.protocol.startsWith('http') && 'serviceWorker' in navigator && !nav
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
 /* 返回 true 表示游戏自己处理了；false 表示已在首页，可以退出 */
 window.__back = () => {
+  if (window.__chui && window.__chui.on) { window.__chui.back(); return true; } // 串个锤子
   const d = document.getElementById('dlg'), play = document.getElementById('play');
   if (d.open) { d.dispatchEvent(new Event('cancel', { cancelable: true })); if (d.open) (d.querySelector('[data-a=giveup]') || d.querySelector('[data-a=home]') || d.querySelector('[data-m=home]'))?.click(); return true; }
   const mini = document.getElementById('mini'); // 小游戏

@@ -31,6 +31,7 @@
       <button id="go-timed" class="mode red"><b>限时模式</b><span>3 分钟，从容易冲到噩梦</span><em id="best-timed"></em></button>
       <button id="go-endless" class="mode green"><b>无尽模式</b><span>不限时，慢慢冲 10 亿分</span><em id="best-endless"></em></button>
     </div>
+    <button id="go-chui" class="mode chuib"><i id="chui-pic" aria-hidden="true"></i><span><b>串个锤子</b><em>射竹签，串火锅，凑三个就消</em></span></button>
     <div class="trio"><button data-go="map" id="open-map"></button><button data-a="tea" id="open-tea"></button><button data-a="modes" id="open-modes"></button><button data-m="hub" id="open-mini"></button></div>
     <div class="four"><button data-a="sign" id="open-sign">签到</button><button data-a="ach" id="open-ach">成就</button><button data-a="shop" id="open-shop">小卖部</button><button data-a="shard" id="open-shard">碎片</button><button id="open-help">怎么玩</button></div>
     <div class="row"><button id="home-sound" class="plain" data-tog="sound"></button><button id="home-music" class="plain" data-tog="music"></button><button id="open-album" class="plain" data-a="album">画册</button><button id="open-bg" class="plain" data-a="bg">背景</button><button id="open-gift" class="plain" hidden>看礼物</button></div>
@@ -59,6 +60,8 @@
   <section class="props" id="mtools" aria-label="道具"></section>
 </main>
 
+<div id="chui" hidden></div>
+
 <canvas id="fall" aria-hidden="true"></canvas>
 <div id="medal" popover="manual" role="status"></div>
 <dialog id="dlg"><div id="dlgbody"></div></dialog>
@@ -74,6 +77,7 @@
 <script src="modes.js"></script>
 <script src="modes2.js"></script>
 <script src="arcade.js"></script>
+<script src="chui.js"></script>
 <script src="game.js"></script>
 <script src="app.js"></script>
 </body>

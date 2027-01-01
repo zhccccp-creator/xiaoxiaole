@@ -242,3 +242,7 @@ h3{margin:4px 0 0;font-size:18px}
 @media(max-width:360px){.sign div:last-child img{height:30px;margin:3px 0}.sign div{font-size:13px}}
 .bgs small.tune{color:#a8321a;font-weight:700}
 .bgs [aria-pressed=true] small.tune{color:#ffe08a}
+@font-face{font-family:CSM;src:url(chui-sm.woff2) format("woff2");font-display:block}
+@font-face{font-family:CHY;src:url(chui-hy.woff2) format("woff2");font-display:block}
+.mode.chuib{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 14px;min-height:62px;text-align:left;background:#ffc32b;color:#5a0f08;box-shadow:0 5px 0 #b97f12}.chuib:active{box-shadow:0 1px 0 #b97f12}
+.mode.chuib span{display:block;line-height:1.2}.mode.chuib b{display:block;font-size:26px;color:#c81f10}.mode.chuib em{color:#5a0f08;margin:0}.chuib i{flex:none;display:flex}.chuib i img{width:40px;height:40px;margin-left:-9px}

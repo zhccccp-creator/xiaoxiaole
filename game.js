@@ -290,7 +290,7 @@
   function help() {
     const P = { row: [1, 1, 1, 1], col: [[1], [1], [1], [1]], cross: [[1, 1, 1], [1, 0, 0], [1, 0, 0]], snake: [[1, 1], [1, 1]], wind: [1, 1, 1, 1, 1] }, tx = { row: '横着连 4 个，消一整行', col: '竖着连 4 个，消一整列', cross: '拐角或丁字，横竖一起消', snake: '四个拼成方块，蛇走 S 形路线，吃掉约 20 个', wind: '一条线连 5 个，刮光全桌' };
     if (G) pause(true);
-    show(`<h2>怎么玩</h2><p>滑动交换相邻的牌，3 个连成线就消掉。下面这些形状会留下一张特效牌，点它或滑动它就触发，两张特效牌对撞更厉害：</p><ul class="rules">${['row', 'col', 'cross', 'snake', 'wind'].map(s => { const a = Array.isArray(P[s][0]) ? P[s] : [P[s]]; return `<li><span class="pat" style="grid-template-columns:repeat(${a[0].length},11px)">${a.flat().map(v => `<i style="background:${v ? '#ea3a1f' : 'transparent'}"></i>`).join('')}</span><span class="arrow"></span><img src="${Art.specials[s].uri}" alt=""><span><b>${Art.specials[s].n}</b>${tx[s]}</span></li>`; }).join('')}</ul><p>棋盘上方有两张点单，完成就送右边画的道具。道具放在下方，点一下再点棋盘就能用。</p><p>道具一共十种，除了上面五种，还有：</p><ul class="rules tools">${TOOLS.slice(5).map(s => `<li><img src="${Art.specials[s].uri}" alt=""><span><b>${Art.specials[s].n}</b>${Art.specials[s].t}</span></li>`).join('')}</ul><p>分数够了就升一级难度，每升一级送一个道具，限时模式还能翻一次神秘茶碗。越往上牌的种类越多，还会冒出挡路的泡菜坛，得分倍数也跟着涨：</p><table><tr><th>难度</th><th>限时</th><th>无尽</th></tr>${CONFIG.levels.map((q, i) => `<tr><td>${q.n}</td><td>${big(CONFIG.timed.at[i])} 分</td><td>${big(CONFIG.endless.at[i])} 分</td></tr>`).join('')}</table><h3>小游戏</h3><p>首页点“小游戏”，有连连看、叠叠牌、翻翻牌。过关拿星星和铜钱，每消一张牌也有 ${fmt(1 / Meta.SHARD.rate)} 分之一的机会掉碎片，每天第一次消牌必掉一片。</p><button class="btn pri" data-a="resume" autofocus>晓得了</button>`);
+    show(`<h2>怎么玩</h2><p>滑动交换相邻的牌，3 个连成线就消掉。下面这些形状会留下一张特效牌，点它或滑动它就触发，两张特效牌对撞更厉害：</p><ul class="rules">${['row', 'col', 'cross', 'snake', 'wind'].map(s => { const a = Array.isArray(P[s][0]) ? P[s] : [P[s]]; return `<li><span class="pat" style="grid-template-columns:repeat(${a[0].length},11px)">${a.flat().map(v => `<i style="background:${v ? '#ea3a1f' : 'transparent'}"></i>`).join('')}</span><span class="arrow"></span><img src="${Art.specials[s].uri}" alt=""><span><b>${Art.specials[s].n}</b>${tx[s]}</span></li>`; }).join('')}</ul><p>棋盘上方有两张点单，完成就送右边画的道具。道具放在下方，点一下再点棋盘就能用。</p><p>道具一共十种，除了上面五种，还有：</p><ul class="rules tools">${TOOLS.slice(5).map(s => `<li><img src="${Art.specials[s].uri}" alt=""><span><b>${Art.specials[s].n}</b>${Art.specials[s].t}</span></li>`).join('')}</ul><p>分数够了就升一级难度，每升一级送一个道具，限时模式还能翻一次神秘茶碗。越往上牌的种类越多，还会冒出挡路的泡菜坛，得分倍数也跟着涨：</p><table><tr><th>难度</th><th>限时</th><th>无尽</th></tr>${CONFIG.levels.map((q, i) => `<tr><td>${q.n}</td><td>${big(CONFIG.timed.at[i])} 分</td><td>${big(CONFIG.endless.at[i])} 分</td></tr>`).join('')}</table><h3>小游戏</h3><p>首页点“小游戏”，有连连看、叠叠牌、翻翻牌。过关拿星星和铜钱，每消一张牌也有 ${fmt(1 / Meta.SHARD.rate)} 分之一的机会掉碎片，每天第一次消牌必掉一片。</p><h3>串个锤子</h3><p>按住火锅瞄准，松手射竹签，把串到的食材正着或倒着放进盘子，三个挨着就消。铜钱和碎片跟消消乐共用，详细规则在它首页的“玩法”里。</p><button class="btn pri" data-a="resume" autofocus>晓得了</button>`);
   }
   async function finish() {
     if (G.over) return; G.busy = true; G.armed = null; G.sel = null; G.queue = null; paintProps();
@@ -392,7 +392,7 @@
   const tally = a => Object.entries(a.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {})).sort((x, y) => y[1] - x[1]), chip = (k, n) => `<div class="${n ? '' : 'no'}"><img src="${Art.shards[k]}" alt="">${Art.pieces[k].n}<br>${n ? n + ' 片' : '还没掉过'}</div>`;
   function dropPage() {
     if (G && !G.over) pause(true); const when = v => { const d = new Date(v), z = x => String(x).padStart(2, '0'); return `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${z(d.getHours())}:${z(d.getMinutes())}`; }, known = Object.values(store.from).reduce((a, b) => a + b, 0), lost = (store.st.shards || 0) - known;
-    show(`<h2>碎片掉落记录</h2>${G ? `<h3>这一局掉了 ${G.loot.length} 片</h3>${G.loot.length ? `<div class="drops">${tally(G.loot).map(q => chip(...q)).join('')}</div>` : `<p>还没掉。每消一张牌，有 ${fmt(1 / Meta.SHARD.rate)} 分之一的机会。</p>`}` : ''}<h3>一共掉过 ${store.st.shards || 0} 片，手上还有 ${store.shard} 片</h3><p>从哪种牌里掉出来，就是哪种碎片。不管哪种，一片都换 1 元。</p><div class="drops">${Art.pieces.map((_, k) => chip(k, store.from[k] || 0)).join('')}</div>${lost > 0 ? `<p>另有 ${lost} 片是更新前掉的，没有记下来源。</p>` : ''}${store.log.length ? `<h3>最近掉落</h3><ul class="log">${store.log.slice(0, 30).map(q => `<li><img src="${Art.shards[q.k]}" alt=""><span>${Art.pieces[q.k].n}碎片</span><span>${q.m === 'timed' ? '限时' : q.m === 'sign' ? '签到' : q.m === 'mini' ? '小游戏' : M[q.m]?.n || '无尽'}，${when(q.t)}</span></li>`).join('')}</ul>` : ''}<button class="btn" data-a="shard">去换钱</button>${foot()}`);
+    show(`<h2>碎片掉落记录</h2>${G ? `<h3>这一局掉了 ${G.loot.length} 片</h3>${G.loot.length ? `<div class="drops">${tally(G.loot).map(q => chip(...q)).join('')}</div>` : `<p>还没掉。每消一张牌，有 ${fmt(1 / Meta.SHARD.rate)} 分之一的机会。</p>`}` : ''}<h3>一共掉过 ${store.st.shards || 0} 片，手上还有 ${store.shard} 片</h3><p>从哪种牌里掉出来，就是哪种碎片。不管哪种，一片都换 1 元。</p><div class="drops">${Art.pieces.map((_, k) => chip(k, store.from[k] || 0)).join('')}</div>${lost > 0 ? `<p>另有 ${lost} 片是更新前掉的，没有记下来源。</p>` : ''}${store.log.length ? `<h3>最近掉落</h3><ul class="log">${store.log.slice(0, 30).map(q => `<li><img src="${Art.shards[q.k]}" alt=""><span>${Art.pieces[q.k].n}碎片</span><span>${q.m === 'timed' ? '限时' : q.m === 'sign' ? '签到' : q.m === 'mini' ? '小游戏' : q.m === 'chui' ? '串个锤子' : M[q.m]?.n || '无尽'}，${when(q.t)}</span></li>`).join('')}</ul>` : ''}<button class="btn" data-a="shard">去换钱</button>${foot()}`);
   }
   function shardPage(msg = '') {
     const y = $('dlg').open && $('dlgbody').querySelector('.shard') ? $('dlg').scrollTop : 0, q = Meta.SHARD, sum = f => store.won.filter(f).reduce((a, w) => a + w.n, 0), wait = sum(w => !w.got);
@@ -429,7 +429,7 @@
   });
   function start(mode) { begin(mode === 'endless' && store.endless[store.set] || newRun(mode, store.set)); store.seen = true; save(); }
   addEventListener('pointerdown', () => Snd.init(), { once: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G && (G.mode === 'timed' || cur()?.clock)) menu(); Snd.music(false); } else if (!paused && !mini.paused) Snd.music(!cur()?.quiet, G?.mode === 'timed' ? 1.1 + G.stage * .09 : .8); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G && (G.mode === 'timed' || cur()?.clock)) menu(); Snd.music(false); } else if (chui.on) { if (chui.musicOn) Snd.music(true, .8); } else if (!paused && !mini.paused) Snd.music(!cur()?.quiet, G?.mode === 'timed' ? 1.1 + G.stage * .09 : .8); });
 
   /* ———— 绘制 ———— */
   const imgs = {}, cache = {}; pics = new Map();
@@ -637,7 +637,16 @@
   /* ———— 启动；页面更新时接回正在玩的一局 ———— */
   Art.girls.forEach(q => { new Image().src = q.src; }); $('hero').innerHTML = Art.hero; backfill();
   /* 小游戏厅：不占用 G，自己有一块界面 */
-  const mini = Mini.create({ Art, store, Snd, $, show, fmt, coinTag, earn: n => { earn(n); review(); }, save, calm, home, shard: k => { if (!lucky()) return false; store.shard++; add('shards'); store.from[k] = (store.from[k] || 0) + 1; store.log.unshift({ k, t: Date.now(), m: 'mini' }); store.log.length = Math.min(store.log.length, 200); save(); return true; } });
+  /* 串个锤子：碎片都算在火锅牌头上 */
+  const gem = (k, m) => { if (!lucky()) return false; store.shard++; add('shards'); store.from[k] = (store.from[k] || 0) + 1; store.log.unshift({ k, t: Date.now(), m }); store.log.length = Math.min(store.log.length, 200); save(); return true; };
+  const chui = window.__chui = Chui.create({
+    el: $('chui'), get coin() { return store.coin; }, set coin(v) { store.coin = v; save(); }, earn: n => { earn(n); save(); review(); },
+    shard: () => { if (!gem(0, 'chui')) return false; Snd.gift(); review(); return true; }, shardIcon: Art.shard, music: (p, s) => Snd.music(p, s), unlock: () => Snd.init(),
+    get fxOn() { return store.sound; }, get musicOn() { return store.music; }, setSound: (k, v) => { store[k === 'fx' ? 'sound' : 'music'] = v; save(); toggles(); }, leave: () => home()
+  });
+  $('chui-pic').innerHTML = ['beef', 'shrimp', 'corn'].map(k => `<img src="${chui.pic(k)}" alt="">`).join('');
+  $('go-chui').addEventListener('click', () => { Snd.tap(); $('home').hidden = true; air.set(''); Snd.scene('chui'); chui.enter(); });
+  const mini = Mini.create({ Art, store, Snd, $, show, fmt, coinTag, earn: n => { earn(n); review(); }, save, calm, home, shard: k => gem(k, 'mini') });
   const boot = d => { const run = d && d.run; review(); home(); if (run && run.g) { if (!M[run.mode]) store.set = run.set; begin(run); if (run.mode !== 'endless') menu(); } requestAnimationFrame(loop); if (location.hash === '#gift') giftBox(); };
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ run: G && !G.over ? pack() : null }));
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
