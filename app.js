@@ -5,6 +5,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 window.__back = () => {
   if (window.__chui && window.__chui.on) { window.__chui.back(); return true; } // 串个锤子
   if (window.__rps && window.__rps.on) { window.__rps.back(); return true; } // 猜拳
+  if (window.__choose && window.__choose.on) { window.__choose.back(); return true; } // 莫纠结
   const d = document.getElementById('dlg'), play = document.getElementById('play');
   if (d.open) { d.dispatchEvent(new Event('cancel', { cancelable: true })); if (d.open) (d.querySelector('[data-a=giveup]') || d.querySelector('[data-a=home]') || d.querySelector('[data-m=home]'))?.click(); return true; }
   const mini = document.getElementById('mini'); // 小游戏

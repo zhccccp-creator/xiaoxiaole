@@ -76,7 +76,7 @@ const Mini = (() => {
     /* 每步都带着局号，换局或退出以后旧的动画自己停 */
     const same = me => g && g.id === me;
 
-    function hub() { show(`<h2>小游戏</h2><p class="mid-t">用同一副牌，换几种耍法。过关有铜钱，消牌也可能掉碎片。</p><div class="mlist"><button data-m="rps"><img src="${Art.pieces[9].head}" alt=""><span><b>猜拳</b>石头剪刀布，两个人用一部手机，轮流悄悄选，最后一起亮<em>双人</em></span></button>${Object.entries(DEF).map(([k, q]) => `<button data-m="list:${k}"><img src="${Art.pieces[q.icon].uri}" alt=""><span><b>${q.n}</b>${q.d}<em>${sum(k)} / ${q.lv.length * 3} 颗星</em></span></button>`).join('')}</div><button class="btn" data-a="resume">回首页</button>`); }
+    function hub() { show(`<h2>小游戏</h2><p class="mid-t">用同一副牌，换几种耍法。过关有铜钱，消牌也可能掉碎片。</p><div class="mlist"><button data-m="choose"><img src="${Art.pieces[8].head}" alt=""><span><b>莫纠结</b>吃啥子、耍啥子、哪个去，定不下来就转一盘<em>帮忙拿主意</em></span></button><button data-m="rps"><img src="${Art.pieces[9].head}" alt=""><span><b>猜拳</b>石头剪刀布，两个人用一部手机，轮流悄悄选，最后一起亮<em>双人</em></span></button>${Object.entries(DEF).map(([k, q]) => `<button data-m="list:${k}"><img src="${Art.pieces[q.icon].uri}" alt=""><span><b>${q.n}</b>${q.d}<em>${sum(k)} / ${q.lv.length * 3} 颗星</em></span></button>`).join('')}</div><button class="btn" data-a="resume">回首页</button>`); }
     function list(k) { const q = DEF[k], n = next(k); show(`<h2>${q.n}</h2><p>${q.d}</p>${k === 'link' ? `<button class="btn gold" data-m="slow">慢慢连，不限时${db.slow ? `（连完过 ${db.slow} 盘）` : ''}</button>` : ''}<div class="lvs">${q.lv.map((_, i) => `<button data-m="go:${k}:${i}" class="${i === n ? 'now' : ''}" ${i > n ? 'disabled' : ''} aria-label="第 ${i + 1} 关，${db[k][i] || 0} 颗星">${i + 1}<span>${[1, 2, 3].map(s => `<img class="${s <= (db[k][i] || 0) ? '' : 'off'}" src="${Art.star}" alt="">`).join('')}</span></button>`).join('')}</div><button class="btn" data-m="hub">换个小游戏</button>`); }
 
     /* ———— 开一局 ———— */
@@ -181,7 +181,7 @@ const Mini = (() => {
     function leave() { g = null; id++; $('mini').hidden = true; box.innerHTML = ''; $('mtoast').classList.remove('on'); }
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-m]'); if (!b) return; const [a, x, y] = b.dataset.m.split(':'); if (a === 'tool') return g && tool(x); Snd.tap();
-      ({ hub, rps: () => { $('dlg').close(); A.rps(); }, list: () => list(x), go: () => go(x, +y), slow: () => go('link', 0, true), again: () => g && go(g.k, g.i, g.slow), more, menu, resume, home: () => { $('dlg').close(); home(); }, quit: () => { $('dlg').close(); home(); list(x); } })[a]?.();
+      ({ hub, choose: () => { $('dlg').close(); A.choose(); }, rps: () => { $('dlg').close(); A.rps(); }, list: () => list(x), go: () => go(x, +y), slow: () => go('link', 0, true), again: () => g && go(g.k, g.i, g.slow), more, menu, resume, home: () => { $('dlg').close(); home(); }, quit: () => { $('dlg').close(); home(); list(x); } })[a]?.();
     });
     addEventListener('keydown', e => { if (g && !$('dlg').open && e.key === 'Escape') { e.preventDefault(); menu(); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden && g) menu(); });
