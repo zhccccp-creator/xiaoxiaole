@@ -237,3 +237,4 @@ h3{margin:4px 0 0;font-size:18px}
 .wait{opacity:0}.cups .deal,.mlist .deal{animation:deal .32s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--i)*70ms)}@keyframes deal{from{opacity:0;transform:translateY(-26px) scale(.5)}}
 .btn.deal{animation:deal .25s backwards;animation-delay:.6s}.cups.on button{background:#ffe08a;box-shadow:0 4px 0 #c98a1c}
 @media(prefers-reduced-motion:reduce){.cups .deal,.mlist .deal,.btn.deal{animation:none}}
+.shard b.owed{display:inline;font:inherit;font-weight:700;color:var(--red)}
