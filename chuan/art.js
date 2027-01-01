@@ -75,6 +75,18 @@ const Art = (() => {
       <path d="M40 53q0-11 11-11t11 10q0 7-7 10-4 2-4 7M51 79v.5" fill="none" stroke="${INK}" stroke-width="12"/><path d="M40 53q0-11 11-11t11 10q0 7-7 10-4 2-4 7M51 79v.5" fill="none" stroke="#fff3b0" stroke-width="6.5"/>`
   };
 
+  SVG.egg = `<circle cx="50" cy="50" r="43" fill="#a9622e"/><path d="M12 62a40 40 0 0 0 76 0q-12 16-38 16T12 62z" fill="#7c4119" ${no}/><path d="M20 38q7-17 24-21" fill="none" stroke="#f0bd86" stroke-width="8"/><path d="M66 20l8 9-6 6 9 8" fill="none" stroke="#5f2d0e" stroke-width="3.400"/><path d="M28 42l12 5M72 42l-12 5" stroke-width="5"/>${face(50, 55, 1.2)}`;
+  SVG.scoop = `<path d="M62 50L90 10" stroke-width="13"/><path d="M62 50L90 10" stroke="#c98a45" stroke-width="6"/><circle cx="40" cy="62" r="30" fill="#dfe6ec"/><circle cx="40" cy="62" r="21" fill="#aab6c1" stroke-width="3"/><g fill="${INK}" ${no}>${[[32, 54], [48, 54], [40, 62], [32, 70], [48, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.400"/>`).join('')}</g>`;
+  SVG.coin = `<circle cx="50" cy="50" r="40" fill="#ffc91f"/><circle cx="50" cy="50" r="29" fill="#ffe27a" stroke="#c98a00"/><rect x="39" y="39" width="22" height="22" rx="3" fill="#c98a00" stroke-width="3"/>`;
+  SVG.star = `<path d="M50 7l13 28 30 4-22 21 6 31-27-15-27 15 6-31L7 39l30-4z" fill="#ffc91f"/><path d="M38 41l-15 3" stroke="#fff6c2" stroke-width="5"/>`;
+  SVG.cup = `<path d="M26 20H8q0 28 22 30M74 20h18q0 28-22 30" fill="none" stroke-width="12"/><path d="M26 20H8q0 28 22 30M74 20h18q0 28-22 30" fill="none" stroke="#ffc91f" stroke-width="5"/><path d="M24 10h52q2 46-26 52-28-6-26-52z" fill="#ffc91f"/><path d="M45 62h10v16H45zM30 78h40v13H30z" fill="#e02a14"/><path d="M34 18q0 20 7 30" fill="none" stroke="#fff6c2" stroke-width="5"/>`;
+  SVG.lock = `<path d="M30 46V32a20 20 0 0 1 40 0v14" fill="none" stroke-width="13"/><rect x="18" y="44" width="64" height="46" rx="9" fill="#8d97a3"/><circle cx="50" cy="66" r="7" fill="${INK}"/>`;
+  const head = (body, mid) => `<path d="M10 99q3-25 40-25t40 25z" fill="${body}"/>${mid}`, skinC = '#ffd3ad';
+  SVG.c0 = head('#8e44ad', `<circle cx="50" cy="38" r="34" fill="#3b2016"/><g fill="#3b2016"><circle cx="20" cy="30" r="11"/><circle cx="80" cy="30" r="11"/><circle cx="36" cy="12" r="10"/><circle cx="64" cy="12" r="10"/></g><circle cx="50" cy="48" r="26" fill="${skinC}"/>${face(50, 48, 1.15)}`);
+  SVG.c1 = head('#1f4fa3', `<circle cx="50" cy="46" r="30" fill="${skinC}"/><path d="M19 38q2-26 31-26t31 26q-31-9-62 0z" fill="#5b6470"/><path d="M34 58q8-7 16-1 8-6 16 1-8 7-16 3-8 4-16-3z" fill="#fff" stroke-width="3"/>${face(50, 46, 1.1)}`);
+  SVG.c2 = head('#ff6c9c', `<path d="M16 76Q8 10 50 8t34 68z" fill="#2c1a14"/><circle cx="50" cy="46" r="26" fill="${skinC}"/><path d="M24 40q6-20 26-20t26 20q-16-2-26-12-10 10-26 12z" fill="#2c1a14"/><circle cx="76" cy="20" r="8" fill="#ffc91f"/>${face(50, 49, 1.1)}`);
+  SVG.c3 = head('#35a63a', `<g fill="#1d1a20"><circle cx="22" cy="20" r="13"/><circle cx="78" cy="20" r="13"/></g><ellipse cx="50" cy="46" rx="36" ry="32" fill="#fff"/><g fill="#1d1a20" ${no}><ellipse cx="35" cy="45" rx="10" ry="12" transform="rotate(25 35 45)"/><ellipse cx="65" cy="45" rx="10" ry="12" transform="rotate(-25 65 45)"/><ellipse cx="50" cy="56" rx="6" ry="4"/></g><g fill="#fff" ${no}><circle cx="37" cy="43" r="3.500"/><circle cx="63" cy="43" r="3.500"/></g><path d="M42 64q8 7 16 0" fill="none" stroke-width="3.400"/>`);
+
   const svg = id => wrap(SVG[id]);
   const uri = id => 'data:image/svg+xml,' + encodeURIComponent(svg(id));
 
@@ -86,21 +98,24 @@ const Art = (() => {
       fungus: { name: '菌汤锅',   price: 300,  c: ['#d9a45b', '#a06a2c'], oil: '#fff0b8', bit: '#6a4218' },
       green:  { name: '藤椒锅',   price: 500,  c: ['#8fae2e', '#567a18'], oil: '#e4f58a', bit: '#2f5210' },
       duo:    { name: '鸳鸯锅',   price: 900,  c: ['#ef3a1a', '#b3160c'], c2: ['#fff0cf', '#e3c68c'], oil: '#ff9a3c', bit: '#7d0a06' },
-      night:  { name: '墨鱼黑锅', price: 1500, c: ['#4a3f6b', '#1f1838'], oil: '#a99be8', bit: '#0f0a20' }
+      night:  { name: '墨鱼黑锅', price: 1500, c: ['#4a3f6b', '#1f1838'], oil: '#a99be8', bit: '#0f0a20' },
+      nine:   { name: '老九宫格', need: '闯关 60 颗星', nine: 1, c: ['#e8401c', '#93100a'], oil: '#ffb04a', bit: '#5c0704' }
     },
     stick: {
       bamboo: { name: '竹签',     price: 0,    c: ['#f6dc9a', '#c79545'], tail: '#c79545' },
       steel:  { name: '铁签',     price: 120,  c: ['#eef3f7', '#8796a3'], tail: '#55626e' },
       hawthorn:{ name: '糖葫芦签', price: 280, c: ['#ffd9c9', '#e2553f'], tail: '#b81f1f' },
       jade:   { name: '玉签',     price: 600,  c: ['#d3ffe9', '#37b585'], tail: '#14805a' },
-      fire:   { name: '火锅神签', price: 1200, c: ['#fff3a0', '#ff6a00'], tail: '#e01f00', trail: '#ff9a1f' }
+      fire:   { name: '火锅神签', price: 1200, c: ['#fff3a0', '#ff6a00'], tail: '#e01f00' },
+      dragon: { name: '龙签',     need: '拿 30 个成就', c: ['#9dffd0', '#0f8f5c'], tail: '#ffc91f' }
     },
     plate: {
       enamel: { name: '搪瓷盘',   price: 0,    c: ['#ffffff', '#1f4fa3'], slot: '#e3ebf7' },
       bamboo: { name: '竹编盘',   price: 150,  c: ['#f2cf84', '#9a6424'], slot: '#dcae58' },
       clay:   { name: '土陶盘',   price: 320,  c: ['#b5653a', '#5f2d16'], slot: '#96502b' },
       lacquer:{ name: '漆器盘',   price: 700,  c: ['#33110d', '#d0281a'], slot: '#561a13' },
-      goldp:  { name: '金盘子',   price: 1600, c: ['#ffdf6b', '#b47a00'], slot: '#f0bd2c' }
+      goldp:  { name: '金盘子',   price: 1600, c: ['#ffdf6b', '#b47a00'], slot: '#f0bd2c' },
+      china:  { name: '青花瓷',   need: '签到满 7 天', c: ['#f4fbff', '#2b5fc4'], slot: '#b9d3f5' }
     }
   };
   return { INK, SVG, svg, uri, SKINS };

@@ -19,7 +19,7 @@
     zapped: 20,          // 被道具清掉的食物，每个
     popped: 6,           // 沸腾、黄金竹签串到的食物，每个
     emptyPlate: 200,     // 餐盘清空
-    coinPer: 40,         // 多少分换 1 枚金币
+    coinPer: 40,         // 多少分换 1 枚金币，4000 分以上只按五分之一算
     mercy: 0.35,         // 盘子快满时，补盘尾同款食物的概率
     special: 0.13,       // 补货时出特殊食材的概率
     specialMax: 2        // 锅里同时最多几个特殊食材
@@ -28,7 +28,12 @@
   const MODES = {
     relax:  { name: '休闲模式', desc: '10 根竹签，不限时间', sticks: 10, foods: 15, kinds: 4, drift: 13 },
     endless:{ name: '无尽模式', desc: '竹签随便用，塞满才算完', foods: 13, kinds: 4, drift: 15 },
-    rage:   { name: '狂暴模式', desc: '限时 180 秒，食材到处跑', time: 180, foods: 17, kinds: 5, drift: 55 }
+    rage:   { name: '狂暴模式', desc: '限时 180 秒，食材到处跑', time: 180, foods: 17, kinds: 5, drift: 55 },
+    order:  { name: '老板点菜', desc: '串客人要的，莫让人等冒火', foods: 16, kinds: 5, drift: 14, strip: 1, hearts: 3 },
+    pinball:{ name: '弹弹锅',   desc: '12 签，弹得越多分越高', sticks: 12, foods: 15, kinds: 4, drift: 13, bumps: 5, bounces: 7 },
+    luck:   { name: '福袋锅',   desc: '10 签，满锅都是福袋', sticks: 10, foods: 16, kinds: 4, drift: 13, special: .55, specialMax: 7, bagW: 90 },
+    daily:  { name: '每日一锅', desc: '', sticks: 12, foods: 15, kinds: 4, drift: 14 },
+    quest:  { name: '闯关', desc: '', foods: 15, strip: 1 }
   };
 
   const FOODS = {
@@ -61,7 +66,10 @@
     return list[list.length - 1];
   }
   const rollBag = rnd => weighted(BAG, 'p', rnd).id;
-  const rollSpecial = rnd => weighted(Object.keys(SPECIALS).map(id => ({ id, w: SPECIALS[id].w })), 'w', rnd).id;
+  const rollSpecial = bagW => weighted(Object.keys(SPECIALS).map(id => ({ id, w: id === 'bag' && bagW || SPECIALS[id].w })), 'w').id;
+  const EGG = 23;              // 卤蛋半径
+  /* 卤蛋摆法，位置按锅的半宽半高算 */
+  const EGGS = [[], [[0, -.25]], [[-.45, -.1], [.45, -.1]], [[0, -.45], [-.5, .1], [.5, .1]], [[-.45, -.45], [.45, -.45], [-.45, .2], [.45, .2]], [[0, -.15], [-.5, -.5], [.5, -.5], [-.55, .22], [.55, .22]]];
 
   /* 找一段连着的、至少 3 个相同的食物，金蒜当什么都行。返回 [起, 止) */
   function findMatch(p) {
@@ -108,6 +116,13 @@
   /* 走一小步，撞到锅壁就反弹。s 有 x y vx vy（单位方向）。返回是否撞了 */
   function advance(pot, s, step, pad) {
     s.x += s.vx * step; s.y += s.vy * step;
+    for (const e of pot.bumps || []) {
+      const dx = s.x - e.x, dy = s.y - e.y, d = Math.hypot(dx, dy) || 1, dot = s.vx * dx / d + s.vy * dy / d;
+      if (d < EGG + pad && dot < 0) {
+        s.x = e.x + dx / d * (EGG + pad); s.y = e.y + dy / d * (EGG + pad);
+        s.vx -= 2 * dot * dx / d; s.vy -= 2 * dot * dy / d; s.egg = e; return true;
+      }
+    }
     const w = wall(pot, s.x, s.y), over = w.d + pad;
     if (over <= 0) return false;
     const dot = s.vx * w.nx + s.vy * w.ny;
@@ -117,6 +132,6 @@
     return true;
   }
 
-  const api = { CONFIG, MODES, FOODS, SPECIALS, INSTANT, BAG, rollBag, rollSpecial, findMatch, simulate, wall, advance };
+  const api = { CONFIG, MODES, FOODS, SPECIALS, INSTANT, BAG, rollBag, rollSpecial, EGG, EGGS, findMatch, simulate, wall, advance };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(this);
