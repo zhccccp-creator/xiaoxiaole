@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>巴适消消乐</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#ef5433">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="巴适消消乐">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="scene"></div>
+<div id="girl" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<main id="home">
+  <h1>巴适消消乐</h1>
+  <div id="hero"></div>
+  <div class="menu">
+    <div class="seg" id="sets" role="group" aria-label="棋子种类">
+      <button id="set-mix" data-set="mix">美食配动物</button><button id="set-food" data-set="food">只要美食</button><button id="set-animal" data-set="animal">只要动物</button>
+    </div>
+    <div class="modes">
+      <button id="go-timed" class="mode red"><b>限时模式</b><span>3 分钟，从容易冲到噩梦</span><em id="best-timed"></em></button>
+      <button id="go-endless" class="mode green"><b>无尽模式</b><span>不限时，慢慢冲 10 亿分</span><em id="best-endless"></em></button>
+    </div>
+    <div class="trio"><button data-go="map" id="open-map"></button><button data-a="tea" id="open-tea"></button><button data-a="modes" id="open-modes"></button><button data-m="hub" id="open-mini"></button></div>
+    <div class="four"><button data-a="sign" id="open-sign">签到</button><button data-a="ach" id="open-ach">成就</button><button data-a="shop" id="open-shop">小卖部</button><button data-a="shard" id="open-shard">碎片</button><button id="open-help">怎么玩</button></div>
+    <div class="row"><button id="home-sound" class="plain" data-tog="sound"></button><button id="home-music" class="plain" data-tog="music"></button><button id="open-album" class="plain" data-a="album">画册</button><button id="open-bg" class="plain" data-a="bg">背景</button><button id="open-gift" class="plain" hidden>看礼物</button></div>
+  </div>
+</main>
+
+<main id="play" hidden>
+  <header class="hud">
+    <div class="big"><small id="lab-main"></small><strong id="val-main"></strong></div>
+    <div class="mid"><div class="bar" id="bar"></div><span id="stage"></span></div>
+    <div class="big right"><small id="lab-score">得分</small><strong id="val-score">0</strong></div>
+    <button id="shards" data-a="drops" aria-label="碎片掉落记录"><img alt=""><b>0</b></button><button id="pause" aria-label="暂停"><i></i><i></i></button>
+  </header>
+  <section class="orders" id="orders" aria-label="点单目标"></section>
+  <div id="stagebox"><canvas id="cv" tabindex="0" aria-label="棋盘。方向键移动，回车选中后再按方向键交换，数字 1 到 9 和 0 用道具"></canvas><p id="toast" role="status"></p></div>
+  <section class="props" id="props" aria-label="道具"></section>
+</main>
+
+<main id="mini" hidden>
+  <header class="hud">
+    <div class="big" id="m-left"></div>
+    <div class="mid"><b id="m-name"></b><div class="bar"><div><i id="m-bar"></i></div></div><span id="m-sub"></span></div>
+    <button class="pz" data-m="menu" aria-label="暂停"><i></i><i></i></button>
+  </header>
+  <div class="mwrap"><div id="mbox"></div><p id="mtoast" role="status"></p></div>
+  <section class="props" id="mtools" aria-label="道具"></section>
+</main>
+
+<canvas id="fall" aria-hidden="true"></canvas>
+<div id="medal" popover="manual" role="status"></div>
+<dialog id="dlg"><div id="dlgbody"></div></dialog>
+
+<script src="girls.js"></script>
+<script src="art3d.js"></script>
+<script src="art.js"></script>
+<script src="bg.js"></script>
+<script src="core.js"></script>
+<script src="sound.js"></script>
+<script src="meta.js"></script>
+<script src="modes.js"></script>
+<script src="modes2.js"></script>
+<script src="arcade.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
