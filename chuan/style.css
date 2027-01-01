@@ -70,8 +70,8 @@ nav button{font-size:18px;height:50px;padding:0}
 .tog{display:flex;justify-content:space-between;align-items:center;font-size:20px;margin-top:10px}
 .tog button{width:84px}.tog button[aria-pressed=true]{background:var(--red);color:#fff}
 .left{text-align:left}.left h3{font-size:22px;font-weight:400;margin:14px 0 4px}
-.eg{display:flex;margin:6px 0;background:#fff;border:3px solid var(--blue);border-radius:12px;padding:3px}
-.eg span{flex:1;aspect-ratio:1;border-radius:7px;background:#e3ebf7;margin:1px;display:grid;place-items:center}.eg img{width:96%}
+.eg{display:grid;grid-template-columns:repeat(6,1fr);width:240px;margin-inline:auto!important;margin:6px 0;background:#fff;border:3px solid var(--blue);border-radius:12px;padding:3px}
+.eg span{aspect-ratio:1;border-radius:7px;background:#e3ebf7;margin:1px;display:grid;place-items:center}.eg img{width:96%}
 .eg .new{background:#ffd76a}
 .sp{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;align-items:center;font-size:15px;line-height:1.3}.sp img{width:44px}.sp b{font-weight:400;font-size:18px;display:block}
 .shop h3{text-align:left;font-size:20px;font-weight:400;margin:12px 0 4px}

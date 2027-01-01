@@ -1,8 +1,8 @@
 /* 串个锤子 · 规则和数值。这里不碰画面，可以直接在 node 里测。 */
 (function (root) {
   const CONFIG = {
-    plate: 7,            // 餐盘格子
-    plateMax: 10,        // 福袋最多把餐盘加到几格
+    plate: 12,           // 餐盘格子
+    plateMax: 14,        // 福袋最多把餐盘加到几格
     carry: 5,            // 一根签最多串几个
     bounces: 2,          // 最多反弹几次
     speed: 600,          // 竹签飞行速度
@@ -26,7 +26,7 @@
   };
 
   const MODES = {
-    relax:  { name: '休闲模式', desc: '10 根竹签，不限时间', sticks: 10, foods: 15, kinds: 5, drift: 13 },
+    relax:  { name: '休闲模式', desc: '10 根竹签，不限时间', sticks: 10, foods: 15, kinds: 4, drift: 13 },
     endless:{ name: '无尽模式', desc: '竹签随便用，塞满才算完', foods: 13, kinds: 4, drift: 15 },
     rage:   { name: '狂暴模式', desc: '限时 180 秒，食材到处跑', time: 180, foods: 17, kinds: 5, drift: 55 }
   };

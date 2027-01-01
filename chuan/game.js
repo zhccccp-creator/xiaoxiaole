@@ -36,7 +36,7 @@
     ui.setProperty('--vh', VH + 'px');
     if (G.state === 'home') Object.assign(pot, { hw: 212, hh: 330, r: 205, y: VH * .035 + 196 + 330 });
     else {
-      shelf = VH - 196;
+      shelf = VH - 232;
       const top = 110, room = shelf - 14 - top, hh = Math.min(245, room / 2);
       Object.assign(pot, { hw: 177, hh, r: Math.min(hh, 140), y: top + room / 2 });
     }
@@ -136,7 +136,7 @@
   const show = id => { for (const s of ['home', 'hud']) $(s).hidden = s !== id; $('pick').hidden = true; $('hint').hidden = true; };
 
   /* ---------- 食材 ---------- */
-  const tight = () => G.state !== 'home' && G.plate.length >= G.cap - 3;
+  const tight = () => G.state !== 'home' && G.plate.length >= G.cap - 4;
   const wantFoods = () => G.state === 'home' ? 17 : G.boilT > 0 ? 24 : M().foods + (G.mode === 'endless' ? Math.min(11, (G.level - 1) * 1.5 | 0) : 0);
   const drift = () => G.state === 'home' ? 12 : M().drift + (G.mode === 'endless' ? Math.min(40, (G.level - 1) * 4) : 0);
   function spawn(now) {
@@ -247,9 +247,11 @@
 
   /* ---------- 放进餐盘 ---------- */
   const kinds = () => G.plate.map(p => p.k);
-  const slotW = () => Math.min(50, 358 / G.cap);
-  const slotX = i => 195 + (i - (G.cap - 1) / 2) * slotW();
-  const plateY = () => VH - 48;
+  const cols = () => Math.ceil(G.cap / 2);        // 餐盘两排，从左到右、先上后下，上排末尾和下排开头算挨着
+  const slotW = () => Math.min(58, 358 / cols());
+  const slotX = i => 195 + (i % cols() - (cols() - 1) / 2) * slotW();
+  const plateY = () => VH - 58;
+  const slotY = i => plateY() + (i < cols() ? -21.5 : 21.5);
   function choose(rev) {
     if (G.state !== 'hold' || G.paused || performance.now() - G.pickAt < 260) return;
     Sound.fx('tap'); place(rev);
@@ -263,17 +265,17 @@
   function next() {
     if (!G.queue.length) { G.hold = null; return endPlace(G.cleared > 0); }
     const k = G.queue.shift(); G.hold = G.queue.slice();
-    G.fly = { k, t: 0, x0: 195 - 50, y0: shelf + 22, x1: isFood(k) || k === 'garlic' ? slotX(G.plate.length) : 195, y1: isFood(k) || k === 'garlic' ? plateY() : plateY() - 30 };
+    G.fly = { k, t: 0, x0: 195 - 50, y0: shelf + 22, x1: isFood(k) || k === 'garlic' ? slotX(G.plate.length) : 195, y1: isFood(k) || k === 'garlic' ? slotY(G.plate.length) : plateY() - 30 };
     after(.19, () => { G.fly = null; isFood(k) || k === 'garlic' ? (put(k), settle(check)) : effect(k); });
   }
-  function put(k) { const i = G.plate.length; G.plate.push({ k, x: slotX(i), t: 0 }); Sound.fx('put'); buzz(6); }
+  function put(k) { const i = G.plate.length; G.plate.push({ k, x: slotX(i), y: slotY(i), t: 0 }); Sound.fx('put'); buzz(6); }
   function check() {
     if (G.plate.length >= G.cap) return lose();
-    if (G.plate.length >= G.cap - 2 && G.nearT <= 0) { G.nearT = 25; line('near'); }
+    if (G.plate.length >= G.cap - 3 && G.nearT <= 0) { G.nearT = 25; line('near'); }
     after(.05, next);
   }
   function kill(idx, color) {             // 从餐盘拿掉这些位置
-    idx.forEach(i => { const p = G.plate[i]; sparks(p.x, plateY(), color || '#ffe14d', 9); sprite(p.k, p.x, plateY()); });
+    idx.forEach(i => { const p = G.plate[i]; sparks(p.x, p.y, color || '#ffe14d', 9); sprite(p.k, p.x, p.y); });
     G.plate = G.plate.filter((_, i) => !idx.includes(i));
   }
   function settle(done) {
@@ -283,7 +285,7 @@
     after(.16, () => {
       const n = idx.length, mid = (slotX(m[0]) + slotX(m[1] - 1)) / 2;
       kill(idx); G.clears++; G.cleared++; G.streak++; G.miss = 0; G.best = Math.max(G.best, G.streak);
-      add((C.score[Math.min(5, n)]) * G.cleared * (1 + .2 * Math.min(10, G.streak - 1)), mid, plateY() - 44, 34);
+      add((C.score[Math.min(5, n)]) * G.cleared * (1 + .2 * Math.min(10, G.streak - 1)), mid, slotY(m[0]) - 36, 34);
       addOil(C.energyPerClear + (G.cleared - 1) * 10 + (n - 3) * 5);
       Sound.fx('clear', G.streak - 1); buzz(20); G.shake = Math.max(G.shake, 4);
       if (!G.plate.length) { add(C.emptyPlate, 195, plateY() - 70, 30); line('empty'); }
@@ -330,7 +332,7 @@
       const p = kinds(); let at = p.length;
       for (let i = 0; i <= p.length; i++) { const q = p.slice(); q.splice(i, 0, 'garlic'); if (Core.findMatch(q)) { at = i; break; } }
       if (at === p.length && p.length >= G.cap - 1 && !Core.findMatch([...p, 'garlic'])) { G.plate.pop(); at = p.length - 1; }
-      G.plate.splice(at, 0, { k: 'garlic', x: slotX(at), t: 0 });
+      G.plate.splice(at, 0, { k: 'garlic', x: slotX(at), y: slotY(at), t: 0 });
     }
     if (id === 'junk') {
       const two = [pick(G.kinds), pick(G.kinds)];
@@ -423,7 +425,7 @@
     if (G.freeze > 0) G.freeze -= dt;
     if (G.stickFrom) G.stickFrom.t = Math.min(1, G.stickFrom.t + dt * 5);
     if (G.fly) G.fly.t += dt / .19;
-    G.plate.forEach((p, i) => { p.x += (slotX(i) - p.x) * Math.min(1, dt * 14); p.t += dt; });
+    G.plate.forEach((p, i) => { const e = Math.min(1, dt * 14); p.x += (slotX(i) - p.x) * e; p.y += (slotY(i) - p.y) * e; p.t += dt; });
     moveFoods(dt);
     for (const s of G.sticks) flyStick(s, dt);
     G.sticks = G.sticks.filter(s => !s.dead);
@@ -554,20 +556,20 @@
     g.restore();
   }
   function drawPlate() {
-    const s = skin('plate'), w = slotW(), y = plateY(), hw = w * G.cap / 2 + 9, n = G.plate.length;
-    g.fillStyle = '#c98508'; box(g, 195, y + 7, hw, 33, 20); g.fill();
-    g.fillStyle = s.c[1]; g.strokeStyle = Art.INK; g.lineWidth = 3; box(g, 195, y, hw, 33, 20); g.fill(); g.stroke();
-    g.fillStyle = s.c[0]; box(g, 195, y, hw - 5, 28, 15); g.fill();
-    const tight = G.cap - n <= 2;
+    const s = skin('plate'), w = slotW(), y = plateY(), hw = w * cols() / 2 + 9, n = G.plate.length;
+    g.fillStyle = '#c98508'; box(g, 195, y + 6, hw, 49, 20); g.fill();
+    g.fillStyle = s.c[1]; g.strokeStyle = Art.INK; g.lineWidth = 3; box(g, 195, y, hw, 49, 20); g.fill(); g.stroke();
+    g.fillStyle = s.c[0]; box(g, 195, y, hw - 5, 44, 15); g.fill();
+    const tight = G.cap - n <= 3;
     for (let i = 0; i < G.cap; i++) {
       g.fillStyle = s.slot; if (tight && i >= n) { g.fillStyle = Math.sin(G.t * 9) > 0 ? '#ff6a50' : '#ffb3a3'; }
-      box(g, slotX(i), y, w / 2 - 2.5, 22, 9); g.fill();
+      box(g, slotX(i), slotY(i), w / 2 - 2, 19.5, 9); g.fill();
     }
     const canPick = G.state === 'pick';
     G.plate.forEach((p, i) => {
       const b = p.t < .2 ? 1 + .35 * Math.sin(p.t / .2 * Math.PI) : 1, sh = p.hot === 2 ? rnd(-2, 2) : 0;
-      if (canPick) { g.strokeStyle = '#ff3a1f'; g.lineWidth = 3; box(g, p.x, y, w / 2 - 2, 23, 9); g.stroke(); }
-      spr(p.k, p.x + sh, y + (canPick ? Math.sin(G.t * 9 + i) * 2 : 0), Math.min(56, w * 1.12) * b * (p.hot === 1 ? 1.18 : 1));
+      if (canPick) { g.strokeStyle = '#ff3a1f'; g.lineWidth = 3; box(g, p.x, p.y, w / 2 - 2, 20, 9); g.stroke(); }
+      spr(p.k, p.x + sh, p.y + (canPick ? Math.sin(G.t * 9 + i) * 2 : 0), Math.min(50, w * 1.1) * b * (p.hot === 1 ? 1.18 : 1));
     });
     if (G.hold && G.hold.length) {
       const f = G.stickFrom || { t: 1 }, e = 1 - (1 - f.t) ** 3, len = 146;
@@ -595,8 +597,8 @@
     const p = at(e);
     if (G.state === 'fly') { const s = G.sticks[0]; if (s && s.age > .12) { G.sticks = []; endStick(s); } return; }
     if (G.state === 'pick') {
-      if (performance.now() - G.pickAt < 260 || Math.abs(p.y - plateY()) > 44) return;
-      const i = G.plate.findIndex(q => Math.abs(q.x - p.x) < slotW() / 2); if (i >= 0) crack(G.plate[i].k); return;
+      if (performance.now() - G.pickAt < 260 || Math.abs(p.y - plateY()) > 54) return;
+      const i = G.plate.findIndex(q => Math.abs(q.x - p.x) < slotW() / 2 && Math.abs(q.y - p.y) < 22); if (i >= 0) crack(G.plate[i].k); return;
     }
     if (G.state !== 'aim' && G.state !== 'boil') return;
     ptr = { id: e.pointerId, x: p.x, y: p.y, sling: p.y > launch.y + 6 }; G.held = true;
@@ -630,12 +632,12 @@
   }
   function settings() { sheet(`<h2>声音</h2>${toggles()}<button class="btn" data-do="close">好了</button>`); }
   function rules() {
-    const row = (a, n = 0) => `<div class="eg">${Array.from({ length: 7 }, (_, i) => `<span class="${i >= 5 && i < 5 + n ? 'new' : ''}">${a[i] ? `<img alt="${nameOf(a[i])}" src="${Art.uri(a[i])}">` : ''}</span>`).join('')}</div>`;
-    const P = ['corn', 'shrimp', 'shrimp', 'potato', 'potato'];
+    const row = (a, n = 0) => `<div class="eg">${Array.from({ length: 12 }, (_, i) => `<span class="${i >= 10 && i < 10 + n ? 'new' : ''}">${a[i] ? `<img alt="${nameOf(a[i])}" src="${Art.uri(a[i])}">` : ''}</span>`).join('')}</div>`;
+    const Q = ['beef', 'chili', 'beef', 'ball', 'chili', 'corn'], P = [...Q, 'shrimp', 'shrimp', 'potato', 'potato'];
     sheet(`<h2>咋个耍</h2><div class="left">
       <h3>串</h3><p>按住锅瞄准，松手发射。碰到锅壁会反弹，最多两次。一签最多串 5 个，飞的时候点一下屏幕就提前收签。</p>
-      <h3>放</h3><p>串到的食物按顺序放进餐盘，连着 3 个一样就消。盘子塞满就输了。比如这时串回一只虾、一片土豆：</p>
-      ${row(P)}<p>正着放，满了，输：</p>${row([...P, 'shrimp', 'potato'], 2)}<p>倒着放，土豆先消，虾跟着消，只剩玉米：</p>${row(['corn'])}
+      <h3>放</h3><p>串到的食物按顺序放进餐盘，连着 3 个一样就消，上排末尾和下排开头也算挨着。12 格塞满就输了。比如这时串回一只虾、一片土豆：</p>
+      ${row(P)}<p>正着放，满了，输：</p>${row([...P, 'shrimp', 'potato'], 2)}<p>倒着放，土豆先消，虾跟着消，一下空出一半：</p>${row(Q)}
       <h3>红油沸腾</h3><p>消除会攒红油，满了就沸腾 10 秒：按住连着射，串到就得分，分数乘 5，餐盘也会一起冲干净。</p>
       <h3>特殊食材</h3><div class="sp">${Object.entries(Core.SPECIALS).map(([k, s]) => `<img alt="" src="${Art.uri(k)}"><div><b>${s.name}</b>${s.desc}</div>`).join('')}</div>
       <h3>福袋里有啥子</h3><p>40% 清空餐盘，25% 一颗金蒜，20% 后面 3 签得分翻倍，10% 餐盘多一格（本局有效），5% 塞进来两个食材。</p></div>
