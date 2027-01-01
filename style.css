@@ -238,3 +238,5 @@ h3{margin:4px 0 0;font-size:18px}
 .btn.deal{animation:deal .25s backwards;animation-delay:.6s}.cups.on button{background:#ffe08a;box-shadow:0 4px 0 #c98a1c}
 @media(prefers-reduced-motion:reduce){.cups .deal,.mlist .deal,.btn.deal{animation:none}}
 .shard b.owed{display:inline;font:inherit;font-weight:700;color:var(--red)}
+.signed{font-weight:700;color:var(--red)}.sign div:last-child{border:2px solid #e0a021;padding:6px 4px}
+@media(max-width:360px){.sign div:last-child img{height:30px;margin:3px 0}.sign div{font-size:13px}}

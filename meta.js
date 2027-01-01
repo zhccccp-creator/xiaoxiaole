@@ -82,7 +82,7 @@ const Meta = (() => {
   ];
   const PRICE = { row: 60, col: 60, cross: 90, wind: 240, snake: 150, bomb: 120, roll: 120, scoop: 120, face: 120, hot: 100 };
   /* 签到七天一轮，累计计数，断了不清零 */
-  const SIGN = [{ coin: 50 }, { tool: 'bomb', q: 1 }, { coin: 100 }, { tool: 'scoop', q: 2 }, { coin: 150 }, { tool: 'face', q: 2 }, { coin: 300, tool: 'wind', q: 1 }];
+  const SIGN = [{ coin: 50 }, { tool: 'bomb', q: 1 }, { coin: 100 }, { tool: 'scoop', q: 2 }, { coin: 150 }, { tool: 'face', q: 2 }, { coin: 1000, tool: 'wind', q: 5, shard: 1 }];
   const COIN = { order: 10, level: 30, station: 40, per: 500, cap: 200 }; // 每张点单、每升一级、每到一站；限时按 500 分 1 文，最多 200
   /* 碎片：每消一张牌按 rate 掉一片，一片换一元；cash 是可选的金额；old 是以前礼物用的片数，只用来退旧券 */
   const SHARD = { rate: 1 / 2000, cash: [5, 10, 20, 50, 100, 500, 1000], old: { cream: 10, scarf: 10, dress: 20, shoes: 20, makeup: 20, bag: 100, necklace: 100, bangle: 100 } };
